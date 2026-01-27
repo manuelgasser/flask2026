@@ -3,6 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from dotenv import load_dotenv # Lädt .env Datei
 from config import DevelopmentConfig, ProductionConfig
 from db import close_db, init_db
+import db
 from services import auth_service
 from repository import postgresql_repo as user_repo
 
@@ -17,19 +18,11 @@ if os.environ.get('FLASK_ENV') == 'development':
 else:
     app.config.from_object(ProductionConfig)
 
-app.teardown_appcontext(close_db)
+db.init_app(app)
 
 @app.route('/')
 def home():
     return render_template('home.html')
-
-@app.route('/init-db')
-def initialize():
-    try:
-        init_db()
-        return "Datenbank Tabelle 'users' erstellt."
-    except Exception as e:
-        return f"Fehler: {e}"
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
