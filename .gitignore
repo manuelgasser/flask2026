@@ -1,4 +1,4 @@
-app/services/__pycache__/auth_service.cpython-314.pyc
-app/services/__pycache__/auth_service.cpython-313.pyc
-app/repository/__pycache__/postgresql_repo.cpython-313.pyc
-app/repository/__pycache__/postgresql_repo.cpython-314.pyc
+**/.venv
+**/__pycache__
+*.py[cod]
+
