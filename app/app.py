@@ -5,7 +5,7 @@ from config import DevelopmentConfig, ProductionConfig
 from db import close_db, init_db
 import db
 from services import auth_service
-from repository import postgresql_repo as user_repo
+from repository import postgresql_repo as db_repo
 
 # 1. .env laden (macht lokal Variablen verfügbar, auf Render passiert nichts)
 load_dotenv()
@@ -22,11 +22,20 @@ db.init_app(app)
 
 @app.route('/')
 def home():
-    return render_template('home.html')
+    products = db_repo.get_all_products()
+    return render_template('home.html', products=products)
 
 @app.route('/about')
 def about():
     return render_template('about.html')
+
+@app.route('/add-product', methods=['POST'])
+def add_product():
+    name = request.form['name']
+    price = request.form['price']
+    db_repo.add_product(name, price)
+    flash('Produkt hinzugefügt!')
+    return redirect(url_for('home'))
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -36,7 +45,7 @@ def login():
         password = request.form['password']
 
         if action == 'register':
-            if user_repo.create_user(username, password):
+            if db_repo.create_user(username, password):
                 flash('Registriert! Jetzt einloggen.')
             else:
                 flash('Username vergeben.')
@@ -56,7 +65,7 @@ def profile():
     if 'user_id' not in session:
         return redirect(url_for('login'))
     
-    user = user_repo.get_user_by_id(session['user_id'])
+    user = db_repo.get_user_by_id(session['user_id'])
     return render_template('profile.html', username=user[1], user_id=user[0])
 
 @app.route('/logout')
