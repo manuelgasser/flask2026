@@ -14,7 +14,6 @@
         <a href="{{ url_for('get_post') }}">GET / POST</a>
         <a href="{{ url_for('session_counter') }}">Session-Zähler</a>
         <a href="{{ url_for('api_languages') }}">JSON-API</a>
-        <a href="{{ url_for('about') }}">About</a>
         {% if session.get('user_id') %}
             <a href="{{ url_for('profile') }}">Profil</a>
             <a href="{{ url_for('logout') }}">Logout</a>

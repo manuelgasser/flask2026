@@ -61,10 +61,6 @@ def home():
     # rendern bedeutet, dass Platzhalter in der HTML-Datei durch die übergebenen Daten ersetzt werden.
     return render_template("home.html", products=products)
 
-@app.route('/about')
-def about():
-    return render_template('about.html')
-
 #-------------------------------
 # GET Request 
 # URL-Parameter: <name> ist ein Teil des Pfads, z.B. /url-params/Erijon
