@@ -23,7 +23,7 @@ z.B.
 # Hier musst du nichts ändern.
 #-------------------------------
 # Render setzt automatisch die Umgebungsvariable RENDER=true. Dort läuft die Produktion,
-# überall sonst (lokal, auch bei 'flask init-db') die Entwicklungs-Konfiguration.
+# überall sonst (lokal, auch bei 'flask'-Befehlen wie 'flask run') die Entwicklungs-Konfiguration.
 if os.environ.get('RENDER'):
     app.config.from_object(ProductionConfig)
 else:
