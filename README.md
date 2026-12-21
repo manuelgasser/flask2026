@@ -67,7 +67,7 @@ Die venv ist aktiv, wenn vor der Eingabezeile `(.venv)` steht.
 ### 3. Abhängigkeiten installieren
 
 Die benötigten Bibliotheken stehen im `requirements.txt` (im Prinzip ähnlich wie das `pom.xml` in einem Maven-Projekt).
-Installieren (venv zuerst aktivieren!):
+Installieren **(venv zuerst aktivieren!)**:
 
 ```command
 pip install -r requirements.txt
