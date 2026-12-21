@@ -1,14 +1,23 @@
 {% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
 {% block content %}
 <h1>Home</h1>
 <p>Willkommen!</p>
 
+<form action="{{ url_for('submit') }}" method="post">
+    <label for="name">Enter your name:</label>
+    <input type="text" id="name" name="name" required>
+    <button type="submit">Submit</button>
+</form>
+
 <h1>Produkt hinzufügen</h1>
-<form action="/add-product" method="POST">
+<form action="{{ url_for('add_product') }}" method="post">
     <input type="text" name="name" placeholder="Name" required>
     <input type="number" name="price" placeholder="Preis" step="0.01" required>
     <br><br>
-    <button type="submit" name="action" value="add_product">Produkt hinzufügen</button>
+    <button type="submit">Produkt hinzufügen</button>
 </form>
 
 <h1>Produkte</h1>
@@ -16,5 +25,6 @@
     {% for product in products %}
         <li>{{ product[1] }} - {{ product[2] }}€</li>
     {% endfor %}
+</ul>
 
 {% endblock %}

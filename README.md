@@ -1,8 +1,7 @@
 # flask template 🌶️
 
-Dieses Projekt dient einen Einstiegspunkt für die Entwicklung einer [flask](https://flask.palletsprojects.com/en/) Applikation.\
-Das README erkl&auml;rt auch gewisse Python-Basics 🐍\
-Das folgende Projekt funktioniert nicht auf dem EAP. Es muss an den privaten Laptop versendet werden.
+Dieses Projekt dient als Einstiegspunkt für die Entwicklung einer [flask](https://flask.palletsprojects.com/en/) Applikation.\
+Das README erklärt auch gewisse Python-Basics 🐍\
 
 ## Was ist flask
 
@@ -12,11 +11,19 @@ Sein Fokus liegt auf Erweiterbarkeit und guter Dokumentation.
 
 ## Vorbereitungen
 
-Stelle sicher das du die neuste Python Version installiert hast (3.14.x)
--> https://www.python.org/downloads/
+Installiere folgende Programme:
 
-Nutze oder installiere VSCode
--> https://code.visualstudio.com/download
+* **Python 3.15 oder neuer** → https://www.python.org/downloads/
+* **VSCode** → https://code.visualstudio.com/download
+  * In VSCode die Erweiterung **Python** (von Microsoft) installieren.
+
+## Projekt holen
+
+```command
+git clone <<<REPO URL>>>
+```
+
+Alle folgenden Befehle werden in diesem Projektordner ausgeführt.
 
 ## venv (Virtual Environment)
 
@@ -26,62 +33,116 @@ Eine venv ist für vieles zuständig.
 Momentan ist es vereinfacht gesagt wie maven.
 Es wird dazu genutzt, um Bibliotheken (z.B. flask) zu installieren für ein spezifisches Projekt.
 
-### Virtuelle Umgebung erstellen
+### 1. Virtuelle Umgebung erstellen
 
-Im Projektordner:
-
-```command
-python -3 -m venv .venv
-```
-
-### Virtuelle Umgebung verwenden
-
-Super, du hast eine venv erstellt, das bringt dir allerdings noch nichts.
-Um die venv korrekt zu verwenden, musst du sie noch aktivieren:
+Nur einmal nötig:
 
 ```command
-cd venv/Scripts
-./activate
+py -m venv .venv
 ```
 
-Nun kannst du Bibliotheken installieren und verwenden.
+### 2. Virtuelle Umgebung aktivieren
 
-### Arbeiten mit einer venv
+Bei jedem neuen Terminal nötig:
 
-Um Bibliotheken zu speichern musst du ins root Verzeichnis deines Projektes (z.B. C:\workarea\localGitRepo\flask)
-Hier findest du ein requirements.txt (Das ist im Prinzip, ähnlich wie das pom.xml in einem maven-Projekt).
+```command
+.\.venv\Scripts\activate
+```
 
-Um die Bibiliotheken zu verwenden, musst du die Abhängigkeiten installieren (venv zuerst aktivieren!)
+Deaktivieren geht bei laufender VENV mit:
+
+```command
+deactivate
+```
+
+Die venv ist aktiv, wenn vor der Eingabezeile `(.venv)` steht.
+
+> ⚠️ **Fehler „Die Ausführung von Skripts ist auf diesem System deaktiviert“?**\
+> PowerShell blockiert das Aktivierungsskript. Einmalig ausführen, danach funktioniert es:
+>
+> ```command
+> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+> ```
+
+### 3. Abhängigkeiten installieren
+
+Die benötigten Bibliotheken stehen im `requirements.txt` (im Prinzip ähnlich wie das `pom.xml` in einem Maven-Projekt).
+Installieren **(venv zuerst aktivieren!)**:
 
 ```command
 pip install -r requirements.txt
 ```
 
-Wenn du nun eine neue Abhängigkeit installierst kannst du diese speichern mit 
+### 4. VSCode mit der venv verbinden
 
-```command
-pip freeze > requirements.txt
-```
+**Strg + Shift + P** → „Python: Select Interpreter“ → den Eintrag mit `.venv` wählen.\
+Danach kennt VSCode die installierten Bibliotheken (Autovervollständigung, Debugging).
+
 
 ## Web Applikation starten
 
-Um die WebApplikation zu starten musst du die Abhängigkeiten installieren (siehe Kapitel oben) und aschliessend das main.py ausführen.
+Mit aktivierter venv im Projektordner:
 
 ```command
-python main.py
+python .\app\app.py
 ```
 
-Oder &uuml;ber deine bevorzugte IDE
+Danach im Browser öffnen: **http://127.0.0.1:5000**\
+Beenden mit **Strg + C** im Terminal.
 
-## unittests 👨🏽‍🔬
+Beim direkten Start wird automatisch die Entwicklungskonfiguration verwendet (Debug-Modus mit Auto-Reload bei Code-Änderungen).
 
-Alle unittests werden im Verzeichnis tests abgelegt (siehe Beispiel).
-Dann werden alle Tests mit dem Python CLI gestartet aus dem root Verzeichnis (wichtig, wegen den relativen imports von python)
+## Neue Abhängigkeiten hinzufügen
+
+Erst später nötig. Neue Bibliothek installieren und in `requirements.txt` speichern:
 
 ```command
-# venv aktivieren
-python -m unittest
+pip install <paketname>
+pip freeze | Out-File -Encoding utf8 requirements.txt
 ```
+
+## Ablauf HTTP Request / Response
+
+Jede Seite, die du im Browser öffnest, folgt demselben Ablauf: Der Browser schickt eine **Anfrage (Request)**, Flask führt die passende Funktion aus und schickt eine **Antwort (Response)** zurück.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as 🌐 Browser (Frontend)
+    participant F as 🌶️ Flask (Backend)
+    participant D as 🗄️ Daten / Datenbank
+
+    B->>F: HTTP Request (z.B. GET /query-params?sort=year)
+    F->>F: Passende Route suchen (@app.route)
+    F->>F: Logik ausführen (prüfen, rechnen, sortieren, ...)
+    opt Nur wenn nötig
+        F->>D: Daten lesen oder speichern
+        D-->>F: Daten
+    end
+    F-->>B: HTTP Response (HTML, JSON oder Redirect)
+    B->>B: Antwort rendern und anzeigen
+```
+
+| Schritt | Wer | Was passiert |
+|:---:|---|---|
+| 1 | Browser | Sendet einen HTTP Request an den Server, z.B. mit `GET` oder `POST` |
+| 2 | Flask | Sucht die passende Route und ruft deren Funktion auf |
+| 3 | Flask | **Führt beliebige Logik aus:** Eingaben lesen und prüfen, rechnen, sortieren, Session ändern, ... |
+| 4–5 | Datenbank | *Optional:* Daten lesen oder speichern – nur wenn die Route das braucht |
+| 6 | Flask | Sendet die Response (HTML, JSON oder Redirect) mit Statuscode an den Browser |
+| 7 | Browser | Rendert die Antwort und zeigt sie an |
+
+> 💡 **Tipp:** In den Entwicklertools des Browsers (**F12** → Tab **Netzwerk**) siehst du jeden Request mit Methode, Statuscode und Antwort.
+
+## Beispiele
+
+* **Formular & Flash-Meldungen:** Gib auf der Startseite (`/`) einen Namen ein und sende das Formular ab. Nach dem Redirect erscheint die Meldung einmalig als Popup (`<dialog>`).
+* **URL-Parameter:** Öffne `/url-params/Erijon`. Der Name ist Teil des Pfads und wird als Funktionsparameter an die Route übergeben.
+* **Query-Parameter:** Öffne `/query-params?sort=year` (oder `name`, `creator`). Mit `request.args` liest Flask die Parameter nach dem `?` aus der URL.
+* **GET und POST:** Öffne `/get-post` zunächst normal (GET) und sende anschließend das Formular (POST). Beide Methoden werden an derselben URL unterschieden.
+* **Session-Zähler:** Öffne `/session-counter`. Bei jedem Neuladen steigt der Zähler. Flask speichert die Session-Daten standardmäßig in einem signierten Cookie.
+* **Fehlerseiten:** Öffne eine unbekannte URL wie `/gibtsnicht` (404) oder `/query-params?sort=xyz` (400 durch `abort()`). `@app.errorhandler` zeigt dann eine eigene Fehlerseite.
+* **JSON-API:** Öffne `/api/languages`. Die Route liefert dieselben Daten wie `/query-params`, aber als JSON für JS Logik statt als HTML.
 
 ## Weitere Infos
 

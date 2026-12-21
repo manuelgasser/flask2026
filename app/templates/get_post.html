@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}GET und POST{% endblock %}
+
+{% block content %}
+<h1>GET und POST</h1>
+<p>Diese Anfrage verwendet die HTTP-Methode <strong>{{ method }}</strong>.</p>
+
+{% if method == 'POST' %}
+    <p>Gesendete Nachricht: {{ message or '(keine Nachricht)' }}</p>
+{% else %}
+    <p>Ein normaler Seitenaufruf ist ein GET-Request.</p>
+{% endif %}
+
+<form action="{{ url_for('get_post') }}" method="post">
+    <label for="message">Nachricht für den POST-Request:</label>
+    <input type="text" id="message" name="message">
+    <button type="submit">Als POST senden</button>
+</form>
+{% endblock %}
