@@ -5,8 +5,12 @@ from flask import current_app, g
 
 def get_db():
     if 'db' not in g:
-        # holt url aus der Config (die sie aus .env hat
-        g.db = psycopg2.connect(current_app.config['DB_URL'])
+        # holt url aus der Config (die sie aus .env hat)
+        db_url = current_app.config.get('DB_URL')
+        if not db_url:
+            # Ohne URL würde psycopg2 still localhost:5432 versuchen und eine verwirrende Fehlermeldung liefern.
+            raise RuntimeError("DATABASE_URL ist nicht gesetzt. Lokal in app/.env eintragen, auf Render als Environment Variable.")
+        g.db = psycopg2.connect(db_url)
         g.db.cursor_factory = psycopg2.extras.DictCursor
     return g.db
 

@@ -143,8 +143,10 @@ def get_post():
 def add_product():
     name = request.form['name']
     price = request.form['price']
-    db_repo.add_product(name, price)
-    flash('Produkt hinzugefügt!', 'success')
+    if db_repo.add_product(name, price):
+        flash('Produkt hinzugefügt!', 'success')
+    else:
+        flash(f'Ein Produkt mit dem Namen "{name}" existiert bereits.', 'error')
     return redirect(url_for('home'))
 
 #-------------------------------
