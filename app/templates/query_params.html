@@ -1,9 +1,24 @@
 {% extends 'base.html' %}
 
-{% block title %}About{% endblock %}
+{% block title %}Query-Parameter{% endblock %}
 
 {% block content %}
-<h1>Programming Languages</h1>
+<h1>Query-Parameter</h1>
+<p>Die Sortier-Links hängen einen Query-Parameter an die URL an (z.B. <code>?sort=year</code>). Flask liest ihn mit <code>request.args</code> aus.</p>
+
+{# Die Links hängen Query-Parameter an die URL an, z.B. /query-params?sort=year #}
+<p>
+    Sortieren nach:
+    <a href="{{ url_for('query_params', sort='name') }}">Name</a> |
+    <a href="{{ url_for('query_params', sort='creator') }}">Creator</a> |
+    <a href="{{ url_for('query_params', sort='year') }}">Year</a> |
+    <a href="{{ url_for('query_params') }}">Original</a> |
+    <a href="{{ url_for('query_params', sort='xyz') }}">Ungültig (Fehler 400)</a>
+</p>
+{% if sort %}
+    <p>Aktuelle Sortierung: <strong>{{ sort }}</strong></p>
+{% endif %}
+
 <table border="1">
     <caption>programming languages</caption>
     <thead>

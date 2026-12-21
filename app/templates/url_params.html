@@ -1,8 +1,9 @@
 {% extends 'base.html' %}
 
-{% block title %}Result{% endblock %}
+{% block title %}URL-Parameter{% endblock %}
 
 {% block content %}
-<h1>Result Page</h1>
+<h1>URL-Parameter</h1>
 <p>Hello, {{ name }}!</p>
+<p>Der Name ist Teil des Pfads (<code>/url-params/&lt;name&gt;</code>). Ändere ihn direkt in der Adresszeile, z.B. <a href="{{ url_for('url_params', name='Erijon') }}">/url-params/Erijon</a>.</p>
 {% endblock %}

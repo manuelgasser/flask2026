@@ -1,11 +1,8 @@
-import os
-from flask import Flask, render_template, request, redirect, url_for
-from dotenv import load_dotenv # Lädt .env Datei
+from flask import Flask, abort, flash, jsonify, render_template, request, redirect, session, url_for
 from services import math_service
 from config import DevelopmentConfig, ProductionConfig
 
-# Definieren einer Variable, die die aktuelle Datei zum Zentrum
-# der Anwendung macht.
+# Definieren einer Variable, die die aktuelle Datei zum Zentrum der Anwendung macht.
 app = Flask(__name__)
 
 """
@@ -17,18 +14,18 @@ z.B.
 * @app.route('/home') -> http://127.0.0.1:5000/home
 """
 
+### Vorbereitungen ###
 #-------------------------------
-#Vorbereitungen
-# 1. .env laden (macht lokal Variablen verfügbar, auf Render passiert nichts)
-load_dotenv()
-
-
-# 2. Config wählen
-if os.environ.get('FLASK_ENV') == 'development':
+# Hier wird die Konfiguration der App festgelegt. In DevelopmentConfig werden z.B. Debugging-Informationen angezeigt, in ProductionConfig nicht.
+# Hier musst du nichts ändern.
+#-------------------------------
+if __name__ == '__main__':
     app.config.from_object(DevelopmentConfig)
 else:
     app.config.from_object(ProductionConfig)
-#-------------------------------
+
+if not app.config.get('SECRET_KEY'):
+    raise RuntimeError("Set the SECRET_KEY environment variable before starting the app.")
 
 # mock data
 languages = [
@@ -39,27 +36,132 @@ languages = [
     {"name": "Ruby", "creator": "Yukihiro Matsumoto", "year": 1995},
 ]
 
+### Routes: Hier werden die URLs definiert, die aufgerufen werden können. ###
+
+#-------------------------------
+# GET Request 
+# Daten werden nicht übergeben, sondern nur die HTML-Datei.
+# Wenn nicht anderst angegeben, ist GET die Standardmethode.
+# Ansonsten muss man explizit angeben, welche Methoden erlaubt sind, z.B. @app.route("/submit", methods=["POST"])
+#* @app.route('/')    -> http://127.0.0.1:5000/
+#* @app.route('/home') -> http://127.0.0.1:5000/home
+#-------------------------------
 @app.route('/')
 def home():
     print(math_service.add(1.0, 2.0))
     app.logger.info("Rendering home page")
+    # render_template() rendert die HTML-Datei und gibt sie als String zurück.
+    # rendern bedeutet, dass Platzhalter in der HTML-Datei durch die übergebenen Daten ersetzt werden.
     return render_template("home.html")
 
-@app.route('/result/', defaults={'name': 'Guest'})
-@app.route('/result/<name>')
-def result(name) -> str:
-    app.logger.info(f"Showing result for {name}")
-    return render_template("result.html", name=name)
+#-------------------------------
+# GET Request 
+# URL-Parameter: <name> ist ein Teil des Pfads, z.B. /url-params/Erijon
+# Wenn kein Name angegeben wird, wird der Default-Wert "Guest" verwendet.
+#-------------------------------
+@app.route('/url-params/', defaults={'name': 'Guest'})
+@app.route('/url-params/<name>')
+def url_params(name) -> str:
+    app.logger.info(f"Greeting {name}")
+    # Hier wird der Name als Variable an die HTML-Datei übergeben, die ihn dann anzeigen kann.
+    return render_template("url_params.html", name=name)
 
-@app.route("/about")
-def about() -> str:
-    return render_template("about.html", languages=languages)
+#-------------------------------
+# GET Request 
+# Query-Parameter: alles nach dem "?" in der URL, z.B. /query-params?sort=year
+#-------------------------------
+@app.route("/query-params")
+def query_params() -> str:
+    # request.args.get() liefert den Wert des Query-Parameters "sort" zurück, oder None, wenn nichts vorhanden ist.
+    sort = request.args.get("sort")
+    if sort is None:
+        sorted_languages = languages
+    # Hier wird geprüft, ob der Parameter sort in der Liste der erlaubten Werte ist. Wenn nicht, wird ein 400 Fehler ausgelöst.
+    elif sort in ("name", "creator", "year"):
+        sorted_languages = sorted(languages, key=lambda language: language[sort])
+    else:
+        # abort() bricht die Anfrage sofort mit einem HTTP-Fehlercode ab.
+        # Der passende @app.errorhandler (siehe unten) erzeugt die Fehlerseite.
+        abort(400, description=f"Unbekannter Sortierparameter: '{sort}'. Erlaubt sind name, creator und year.")
+    return render_template("query_params.html", languages=sorted_languages, sort=sort)
 
+#-------------------------------
+# POST Request 
+# Daten werden vom Browser an den Server gesendet, hier über ein Formular.
+#-------------------------------
 @app.route("/submit", methods=["POST"])
 def submit():
     app.logger.info("Form submitted")
-    name = request.form.get("name")
-    return redirect(url_for("result", name=name))
+    # Die Formulardaten stehen in request.form (Schlüssel = name-Attribut des <input>).
+    # strip() entfernt Leerzeichen am Anfang und Ende des Strings.
+    name = request.form.get("name", "").strip()
 
+    # flash() legt eine Nachricht in der Session (Cookies) ab.
+    # Die Nachricht wird auf der nächsten Seite einmalig angezeigt
+    if not name:
+        flash("Bitte gib einen Namen ein.", "error")
+        return redirect(url_for("home"))
+    flash(f"Danke, {name}! Formular erfolgreich gesendet.", "success")
+    return redirect(url_for("url_params", name=name))
+
+#-------------------------------
+# GET und POST Requests in einer Route:
+#-------------------------------
+@app.route("/get-post", methods=["GET", "POST"])
+def get_post():
+    # Dieselbe URL, zwei verschiedene Fälle – request.method sagt uns, welcher es ist.
+    if request.method == "POST":
+        # Fall 1: Das Formular wurde abgeschickt.
+        # Die Formulardaten stehen in request.form (Schlüssel = name-Attribut des <input>).
+        message = request.form.get("message", "")
+        message = message.strip()  # Leerzeichen am Anfang/Ende entfernen
+    else:
+        # Fall 2: Die Seite wurde normal aufgerufen (GET), z.B. über einen Link.
+        # Es wurde noch nichts gesendet, also gibt es auch keine Nachricht.
+        message = None
+
+    return render_template("get_post.html", method=request.method, message=message)
+ 
+
+
+### Erweiterte Route Beispiele ###
+
+#-------------------------------
+# Session-Zähler: Zählt, wie oft der Benutzer die Seite besucht hat.
+# In Sessions können Daten gespeichert werden, die zwischen verschiedenen Requests erhalten bleiben.
+#-------------------------------
+@app.route("/session-counter")
+def session_counter():
+    # session ist ein Dictionary, das automatisch in Cookies gespeichert wird.
+    # Hier wird der Zähler aus der Session gelesen, um 1 erhöht und wieder gespeichert.
+    # Wenn der Zähler noch nicht existiert, wird er auf 0 gesetzt.
+    count = session.get("counter", 0) + 1
+    session["counter"] = count
+    return render_template("session_counter.html", count=count)
+
+#-------------------------------
+# JSON-API: Liefert dieselben Daten wie /query-params, aber als JSON für Programme (z.B. JavaScript mit fetch()) statt als HTML für Menschen.
+#-------------------------------
+@app.route("/api/languages")
+def api_languages():
+    # jsonify() wandelt ein Python-Objekt (z.B. Liste oder Dictionary) in JSON um und setzt den Content-Type vom Response auf application/json.
+    return jsonify(languages)
+
+
+
+### Error Handling: Eigene Fehlerseiten statt der Standardseite von Flask. ###
+
+#-------------------------------
+# Eigene Fehlerseiten: Statt der Standardseite von Flask wird error.html angezeigt.
+# 404 tritt z.B. bei einer unbekannten URL auf, 400 durch abort(400).
+#-------------------------------
+@app.errorhandler(400)
+@app.errorhandler(404)
+def handle_error(error):
+    # Wichtig: den Statuscode als zweiten Wert mitgeben, sonst wäre es 200 (OK).
+    return render_template("error.html", code=error.code, message=error.description), error.code
+
+
+# Hier wird die App gestartet, wenn die Datei direkt ausgeführt wird.
 if __name__ == '__main__':
     app.run(port=5000)

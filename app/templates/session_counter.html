@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block title %}Session-Zähler{% endblock %}
+
+{% block content %}
+<h1>Session-Zähler</h1>
+<p>Du hast diese Seite in dieser Session {{ count }}-mal aufgerufen.</p>
+<p>Der Zähler wird bei jedem Neuladen erhöht und in einem signierten Session-Cookie gespeichert.</p>
+{% endblock %}

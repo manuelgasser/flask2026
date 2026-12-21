@@ -3,3 +3,38 @@ body {
     padding: 0;
     background-color: beige;
 }
+
+/* Flash-Popup */
+.flash-dialog {
+    border: none;
+    border-radius: 8px;
+    padding: 1.5rem;
+    min-width: 280px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+.flash-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.flash {
+    margin: 0 0 1rem;
+    padding: 0.75rem;
+    border-radius: 4px;
+}
+
+.flash.success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.flash.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.flash-dialog button {
+    padding: 0.4rem 1.5rem;
+    cursor: pointer;
+}

@@ -1,13 +1,36 @@
 <!DOCTYPE html>
-<html>
-<head><title>{% block title %}{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}"></head>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+</head>
 <body>
     <nav>
-        <a href="{{ url_for('home') }}">Home</a>
-        <a href="{{ url_for('about') }}">About</a>
-        <a href="{{ url_for('result') }}">Result</a>
+        <a href="{{ url_for('home') }}">Home (Formular &amp; Flash)</a>
+        <a href="{{ url_for('url_params') }}">URL-Parameter</a>
+        <a href="{{ url_for('query_params') }}">Query-Parameter</a>
+        <a href="{{ url_for('get_post') }}">GET / POST</a>
+        <a href="{{ url_for('session_counter') }}">Session-Zähler</a>
+        <a href="{{ url_for('api_languages') }}">JSON-API</a>
     </nav>
+
+    {# Flash-Nachrichten als Popup (<dialog>) anzeigen #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <dialog id="flash-dialog" class="flash-dialog">
+        {% for category, msg in messages %}
+          <p class="flash {{ category }}">{{ msg }}</p>
+        {% endfor %}
+        <form method="dialog">
+          <button autofocus>OK</button>
+        </form>
+      </dialog>
+      <script>document.getElementById("flash-dialog").showModal();</script>
+      {% endif %}
+    {% endwith %}
+
     {% block content %}{% endblock %}
 </body>
 </html>

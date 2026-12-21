@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Fehler {{ code }}{% endblock %}
+
+{% block content %}
+<h1>Fehler {{ code }}</h1>
+
+{% if code == 404 %}
+    <p>Diese Seite gibt es leider nicht.</p>
+{% else %}
+    <p>{{ message }}</p>
+{% endif %}
+
+<p><a href="{{ url_for('home') }}">Zurück zur Startseite</a></p>
+{% endblock %}
