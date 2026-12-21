@@ -8,15 +8,6 @@ from repository import postgresql_repo as db_repo
 # Definieren einer Variable, die die aktuelle Datei zum Zentrum der Anwendung macht.
 app = Flask(__name__)
 
-"""
-Festlegen einer Route für die Homepage. Der String in den Klammern
-bildet das URL-Muster ab, unter dem der folgende Code ausgeführt
-werden soll.
-z.B.
-* @app.route('/')    -> http://127.0.0.1:5000/
-* @app.route('/home') -> http://127.0.0.1:5000/home
-"""
-
 ### Vorbereitungen ###
 #-------------------------------
 # Hier wird die Konfiguration der App festgelegt. In DevelopmentConfig werden z.B. Debugging-Informationen angezeigt, in ProductionConfig nicht.
