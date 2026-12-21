@@ -1,3 +1,4 @@
+import os
 from flask import Flask, abort, flash, jsonify, render_template, request, redirect, session, url_for
 from services import math_service, auth_service
 from config import DevelopmentConfig, ProductionConfig
@@ -21,10 +22,12 @@ z.B.
 # Hier wird die Konfiguration der App festgelegt. In DevelopmentConfig werden z.B. Debugging-Informationen angezeigt, in ProductionConfig nicht.
 # Hier musst du nichts ändern.
 #-------------------------------
-if __name__ == '__main__':
-    app.config.from_object(DevelopmentConfig)
-else:
+# Render setzt automatisch die Umgebungsvariable RENDER=true. Dort läuft die Produktion,
+# überall sonst (lokal, auch bei 'flask init-db') die Entwicklungs-Konfiguration.
+if os.environ.get('RENDER'):
     app.config.from_object(ProductionConfig)
+else:
+    app.config.from_object(DevelopmentConfig)
 
 if not app.config.get('SECRET_KEY'):
     raise RuntimeError("Set the SECRET_KEY environment variable before starting the app.")
